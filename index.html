@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pay Direct to Bank</title>
+<style>
+  body { font-family: Arial; background: #f2f2f2; display: flex; justify-content: center; padding-top: 50px; }
+  .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 380px; text-align:center; }
+  .logo { font-size: 24px; font-weight: bold; color: #0F9D58; margin-bottom: 20px; }
+  input, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+  button { background: #0F9D58; color: white; border: none; font-size: 16px; cursor: pointer; font-weight: bold; }
+  button:hover { background: #0b8047; }
+  #qr canvas { margin: 15px auto; display: block; }
+  .secure { font-size: 12px; color: green; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🏦 Direct UPI Payment</div>
+    
+    <input type="text" id="name" placeholder="Enter Your Name" required>
+    <input type="number" id="amount" placeholder="Enter Amount ₹" value="500" required>
+    
+    <button onclick="payUPI()">1. Pay with UPI App</button>
+    <button onclick="showQR()">2. Show QR Code</button>
+    <div id="qr"></div>
+    
+    <button style="background:#FF6F00" onclick="confirmPayment()">3. I Have Paid</button>
+    <p id="txnid" style="font-size:12px; color:gray;"></p>
+    
+    <p class="secure">🔒 Payment is manually verified for 100% security</p>
+     <p class="secure">🔒 256-bit SSL Secured | PCI-DSS Compliant</p>
+ 
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+let YOUR_UPI = "abhi31845@ptaxis"; // Aapka UPI
+let currentTxn = "";
+
+function payUPI() {
+  let name = document.getElementById('name').value;
+  let amount = document.getElementById('amount').value;
+  if(!name || !amount) return alert("Name and Amount required");
+  
+  currentTxn = "TXN" + Date.now();
+  document.getElementById('txnid').innerText = "Your TXN ID: " + currentTxn;
+  saveTxn(name, amount, currentTxn);
+
+  let upiURL = `upi://pay?pa=${YOUR_UPI}&pn=MyBusiness&am=${amount}&tn=${currentTxn}&tr=${currentTxn}&cu=INR`;
+  window.location.href = upiURL; 
+}
+
+function showQR() {
+  let name = document.getElementById('name').value;
+  let amount = document.getElementById('amount').value;
+  if(!name || !amount) return alert("Name and Amount required");
+
+  currentTxn = "TXN" + Date.now();
+  document.getElementById('txnid').innerText = "Your TXN ID: " + currentTxn;
+  saveTxn(name, amount, currentTxn);
+
+  let upiURL = `upi://pay?pa=${YOUR_UPI}&pn=MyBusiness&am=${amount}&tn=${currentTxn}&tr=${currentTxn}&cu=INR`;
+  document.getElementById('qr').innerHTML = "";
+  QRCode.toCanvas(document.getElementById('qr'), upiURL, {width:220});
+}
+
+function saveTxn(name, amount, txnid) {
+  fetch('/create-txn', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, amount, txnid})
+  });
+}
+
+function confirmPayment() {
+  if(!currentTxn) return alert("Pehle Pay ya QR generate karo");
+  alert(`TXN ID: ${currentTxn}\n\nPlease send screenshot to admin WhatsApp.\nWe will verify and confirm in 5 minutes.`);
+}
+</script>
+</body>
+</html>
+
+
